@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ampliar figuras: o que acontece à área?</title>
+<meta name="description" content="Aplicação interativa sobre figuras semelhantes: relação entre a razão de semelhança, a razão dos perímetros e a razão das áreas.">
+<style>
+:root{
+  --azul:#4472C4; --azul-esc:#2F5597; --laranja:#E07B39; --verde:#3A9D5D; --cinza:#5b6472;
+  --fundo:#f6f8fc; --cartao:#ffffff; --linha:#dfe5ef; --texto:#1f2733;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+header{background:var(--azul);color:#fff;padding:22px 20px 18px}
+header .wrap{max-width:1150px;margin:0 auto}
+header h1{margin:0;font-size:1.55rem;font-weight:700}
+header p{margin:.3rem 0 0;opacity:.92}
+nav{background:#fff;border-bottom:1px solid var(--linha);position:sticky;top:0;z-index:5}
+nav .wrap{max-width:1150px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px}
+nav button{border:0;background:none;padding:13px 14px;font:inherit;font-weight:600;color:var(--cinza);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--azul);border-bottom-color:var(--azul)}
+main{max-width:1150px;margin:0 auto;padding:18px 14px 40px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px 18px}
+.card h2{margin:.1rem 0 .6rem;font-size:1.15rem;color:var(--azul-esc)}
+.card h3{margin:1rem 0 .4rem;font-size:1rem;color:var(--azul-esc)}
+svg{width:100%;height:auto;display:block}
+.dica{font-size:.92rem;color:var(--cinza)}
+.formas{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.btn{border:1px solid var(--azul);background:#fff;color:var(--azul);border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:#eaf0fa}
+.btn.on,.btn.prim{background:var(--azul);color:#fff}
+.btn.prim:hover{background:var(--azul-esc)}
+.seletor{display:flex;align-items:center;gap:12px;margin:4px 0 10px}
+.seletor input[type=range]{flex:1;accent-color:var(--laranja);height:28px}
+.seletor .k{font-size:1.5rem;font-weight:700;color:var(--laranja);min-width:86px;text-align:right;font-variant-numeric:tabular-nums}
+.medidas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.medida{border-radius:10px;padding:9px 12px;border:1px solid var(--linha)}
+.medida .rot{font-size:.85rem;color:var(--cinza)}
+.medida .val{font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums}
+.m-orig{background:#eaf0fa;border-color:#c5d4ef}.m-orig .rot b{color:var(--azul)}
+.m-img{background:#fdf1e8;border-color:#f3cfb4}.m-img .rot b{color:var(--laranja)}
+.razoes{padding:10px 12px;border-radius:10px;background:#eef7f1;border:1px solid #c7e6d2;margin-top:8px;display:none}
+.razoes.on{display:block}
+.copias{margin-top:8px;font-size:.95rem}
+label.chk{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}
+label.chk input{width:18px;height:18px;accent-color:var(--azul)}
+.tabela{width:100%;border-collapse:collapse;margin:.4rem 0;font-variant-numeric:tabular-nums}
+.tabela td,.tabela th{border:1px solid var(--linha);padding:7px 9px;text-align:center}
+.tabela th{background:#eaf0fa;color:var(--azul-esc);font-size:.9rem}
+.tabela.txt td,.tabela.txt th{text-align:left;vertical-align:top}
+.vazia{color:var(--cinza);font-style:italic}
+ol.perg{padding-left:1.25rem;margin:.4rem 0}
+ol.perg li{margin:.45rem 0}
+.opcoes{display:grid;gap:8px;margin:10px 0}
+.opcoes button{text-align:left;border:1px solid var(--linha);background:#fff;border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer}
+.opcoes button:hover{border-color:var(--azul)}
+.opcoes button.certa{border-color:var(--verde);background:#eef7f1}
+.opcoes button.errada{border-color:#c94a4a;background:#fbeeee}
+.fb{min-height:1.5em;margin-top:6px;font-weight:600}
+.fb.ok{color:var(--verde)}.fb.ko{color:#b23b3b}
+.desafio{max-width:720px}
+.desafio-enun{font-size:1.08rem;margin:.4rem 0 .8rem}
+.linha-resp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.linha-resp input{font:inherit;font-size:1.1rem;width:120px;padding:8px 10px;border:1px solid var(--linha);border-radius:8px}
+.placar{font-variant-numeric:tabular-nums;color:var(--cinza)}
+footer{max-width:1150px;margin:0 auto;padding:0 14px 30px;color:var(--cinza);font-size:.88rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Ampliar figuras: o que acontece à área?</h1>
+  <p>Escolhe uma figura, muda a razão de semelhança e compara perímetros e áreas. Figuras semelhantes, 3.º ciclo.</p>
+</div></header>
+
+<nav><div class="wrap" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="explorar">1. Explorar</button>
+  <button role="tab" aria-selected="false" data-tab="conjeturar">2. Conjeturar</button>
+  <button role="tab" aria-selected="false" data-tab="desafio">3. Desafio</button>
+  <button role="tab" aria-selected="false" data-tab="professor">Para o professor</button>
+</div></nav>
+
+<main>
+<!-- ============ EXPLORAR ============ -->
+<section id="explorar">
+ <div class="grid">
+  <div class="card">
+   <svg id="fig" viewBox="0 0 23 15" aria-label="Figura original e figura ampliada sobre uma quadrícula"></svg>
+   <p class="dica">Cada quadrado da quadrícula tem 1 cm de lado. A azul está a figura original e a laranja a figura obtida com a razão k.</p>
+  </div>
+  <div class="card">
+   <h2>Figura e razão de semelhança</h2>
+   <div class="formas" id="formas">
+     <button class="btn on" data-f="ret">Retângulo 3 × 2</button>
+     <button class="btn" data-f="tri">Triângulo retângulo 4, 3, 5</button>
+     <button class="btn" data-f="qua">Quadrado 2 × 2</button>
+   </div>
+   <div class="seletor">
+     <label for="k">Razão k</label>
+     <input type="range" id="k" min="0.5" max="4" step="0.5" value="2">
+     <span class="k" id="kVal">k = 2</span>
+   </div>
+   <div class="medidas">
+     <div class="medida m-orig"><div class="rot"><b>Original</b>: perímetro</div><div class="val" id="pO"></div></div>
+     <div class="medida m-img"><div class="rot"><b>Imagem</b>: perímetro</div><div class="val" id="pI"></div></div>
+     <div class="medida m-orig"><div class="rot"><b>Original</b>: área</div><div class="val" id="aO"></div></div>
+     <div class="medida m-img"><div class="rot"><b>Imagem</b>: área</div><div class="val" id="aI"></div></div>
+   </div>
+   <label class="chk"><input type="checkbox" id="cCop"> Dividir a imagem em cópias da figura original</label>
+   <div class="copias" id="copias"></div>
+   <label class="chk"><input type="checkbox" id="cRaz"> Mostrar as razões</label>
+   <div class="razoes" id="razoes"></div>
+   <h3>Os teus registos</h3>
+   <div class="btns"><button class="btn prim" id="bReg">Registar este caso</button> <button class="btn" id="bLimpa">Limpar</button></div>
+   <table class="tabela" id="tab">
+     <thead><tr><th>Figura</th><th>k</th><th>P' : P</th><th>A' : A</th></tr></thead>
+     <tbody><tr><td colspan="4" class="vazia">Ainda não registaste nenhum caso.</td></tr></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- ============ CONJETURAR ============ -->
+<section id="conjeturar" hidden>
+ <div class="grid">
+  <div class="card">
+   <h2>Perguntas orientadoras</h2>
+   <ol class="perg">
+     <li>Antes de mexeres: se o lado de um quadrado passar para o dobro, a área passa para o dobro? Escreve a tua previsão no caderno.</li>
+     <li>Escolhe o quadrado e põe k = 2. Ativa as cópias. Quantos quadrados originais cabem na imagem? A tua previsão estava certa?</li>
+     <li>Regista os casos k = 2, k = 3 e k = 4 para o retângulo. Compara a coluna P' : P com a coluna k. E a coluna A' : A?</li>
+     <li>Faz o mesmo com o triângulo. A relação depende da figura?</li>
+     <li>Experimenta k = 0,5 e k = 1,5. A relação continua a valer quando k não é inteiro ou quando a figura é reduzida?</li>
+   </ol>
+   <p class="dica">Usa o separador «Explorar» e a tabela de registos para responder.</p>
+  </div>
+  <div class="card">
+   <h2>Qual é a conjetura?</h2>
+   <p>Duas figuras são semelhantes com razão k. Escolhe a frase verdadeira.</p>
+   <div class="opcoes" id="opcoes">
+     <button data-ok="0">O perímetro e a área ficam ambos multiplicados por k.</button>
+     <button data-ok="0">O perímetro fica multiplicado por k e a área por 2k.</button>
+     <button data-ok="1">O perímetro fica multiplicado por k e a área por k².</button>
+     <button data-ok="0">O perímetro fica multiplicado por k² e a área por k.</button>
+   </div>
+   <div class="fb" id="fbConj"></div>
+   <div id="porque" hidden>
+     <h3>Porquê?</h3>
+     <p class="dica">O perímetro é uma soma de comprimentos e cada comprimento fica multiplicado por k. A área de um retângulo é comprimento × largura, e os dois fatores ficam multiplicados por k: (k·c) × (k·l) = k² × (c × l). No triângulo passa-se o mesmo com a base e a altura. Com k = 2 a área fica 4 vezes maior, e não 2.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ DESAFIO ============ -->
+<section id="desafio" hidden>
+ <div class="card desafio">
+  <h2>Desafio</h2>
+  <p class="dica">Usa a relação que descobriste. Podes escrever decimais com vírgula.</p>
+  <p class="desafio-enun" id="dEnun"></p>
+  <div class="linha-resp">
+    <input id="dResp" type="text" inputmode="decimal" aria-label="Resposta">
+    <span id="dUn"></span>
+    <button class="btn prim" id="dVer">Verificar</button>
+    <button class="btn" id="dNovo">Novo desafio</button>
+  </div>
+  <div class="fb" id="dFb"></div>
+  <p class="placar" id="dPlacar">Certas: 0 de 0</p>
+ </div>
+</section>
+
+<!-- ============ PROFESSOR ============ -->
+<section id="professor" hidden>
+ <div class="card">
+  <h2>Nota para o professor</h2>
+  <table class="tabela txt">
+   <tr><th>Ano e tema</th><td>3.º ciclo, Geometria e Medida: figuras semelhantes, razão de semelhança, perímetros e áreas de figuras semelhantes.</td></tr>
+   <tr><th>Objetivo</th><td>Reconhecer que, em figuras semelhantes de razão k, a razão dos perímetros é k e a razão das áreas é k², e usar estas relações para resolver problemas.</td></tr>
+   <tr><th>Dificuldades habituais</th><td>
+     Pensar que a área cresce na mesma proporção que os lados (lado a dobrar, área a dobrar);
+     confundir k² com 2k;
+     não aplicar a relação nas reduções (k menor do que 1);
+     a partir da razão das áreas, esquecer a raiz quadrada para obter a razão de semelhança.</td></tr>
+   <tr><th>O que a aplicação permite</th><td>
+     Ver a figura original e a imagem lado a lado sobre uma quadrícula de 1 cm;
+     dividir a imagem em k² cópias da figura original (quando k é inteiro), o que torna a contagem visível;
+     registar vários casos numa tabela para procurar a regularidade;
+     praticar com desafios gerados ao acaso, com correção imediata.</td></tr>
+   <tr><th>Sugestão de aula</th><td>
+     (1) Pedir uma previsão por escrito à pergunta 1, antes de abrir a aplicação;
+     (2) exploração em pares com as perguntas orientadoras e a tabela de registos;
+     (3) discussão coletiva, confrontando as previsões com os registos;
+     (4) justificação da relação com a fórmula da área do retângulo e do triângulo;
+     (5) desafios individuais.</td></tr>
+   <tr><th>Extensão</th><td>No 9.º ano, a mesma pergunta pode ser feita para volumes de sólidos semelhantes (razão k³), por exemplo com cubos de encaixar.</td></tr>
+   <tr><th>Limitações</th><td>A divisão em cópias só aparece quando k é um número inteiro. As figuras disponíveis são três; a relação vale para qualquer polígono, o que deve ser discutido na aula.</td></tr>
+  </table>
+ </div>
+</section>
+</main>
+<footer>Aplicação criada por Albano Ribeiro, no âmbito da unidade curricular Tecnologias Digitais no Ensino da Matemática (Universidade do Algarve). Funciona no computador, no tablet e no telemóvel.</footer>
+
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const AZUL="#4472C4", LAR="#E07B39";
+const FORMAS={
+  ret:{nome:"Retângulo",v:[[0,0],[3,0],[3,2],[0,2]],P:10,A:6},
+  tri:{nome:"Triângulo",v:[[0,0],[4,0],[0,3]],P:12,A:6},
+  qua:{nome:"Quadrado",v:[[0,0],[2,0],[2,2],[0,2]],P:8,A:4}
+};
+const num=v=>{const r=Math.round(v*100)/100;return String(r).replace(".",",");};
+const BASE=14, X0=1, X1=6; // linha de base e início de cada figura (em cm)
+let forma="ret", k=2;
+const svg=document.getElementById("fig");
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);(parent||svg).appendChild(e);return e;}
+const toSvg=(x0,p,s)=>[x0+p[0]*s, BASE-p[1]*s];
+function poly(x0,s,cor,op){
+  const pts=FORMAS[forma].v.map(p=>toSvg(x0,p,s).join(",")).join(" ");
+  el("polygon",{points:pts,fill:cor,"fill-opacity":op,stroke:cor,"stroke-width":0.09,"stroke-linejoin":"round"});
+}
+function seg(a,b,x0){const p=toSvg(x0,a,1),q=toSvg(x0,b,1);el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:LAR,"stroke-width":0.05,"stroke-dasharray":"0.18 0.12"});}
+function txt(x,y,t,cor,rot){const a={x,y,"font-size":0.62,"font-weight":700,fill:cor,"text-anchor":"middle"};if(rot)a.transform=`rotate(-90 ${x} ${y})`;const e=el("text",a);e.textContent=t;}
+function desenhar(){
+  svg.innerHTML="";
+  for(let x=0;x<=23;x++) el("line",{x1:x,y1:0,x2:x,y2:15,stroke:"#e3e8f0","stroke-width":0.03});
+  for(let y=0;y<=15;y++) el("line",{x1:0,y1:y,x2:23,y2:y,stroke:"#e3e8f0","stroke-width":0.03});
+  const F=FORMAS[forma];
+  const w=Math.max(...F.v.map(p=>p[0])), h=Math.max(...F.v.map(p=>p[1]));
+  poly(X0,1,AZUL,0.3);
+  poly(X1,k,LAR,0.25);
+  // cópias da figura original dentro da imagem
+  const cop=document.getElementById("cCop").checked, inteiro=Number.isInteger(k);
+  if(cop && inteiro && k>1){
+    if(forma==="tri"){
+      for(let i=1;i<k;i++){
+        seg([i*w,0],[i*w,(k-i)*h],X1);
+        seg([0,i*h],[(k-i)*w,i*h],X1);
+        seg([i*w,0],[0,i*h],X1);
+      }
+    } else {
+      for(let i=1;i<k;i++){ seg([i*w,0],[i*w,k*h],X1); seg([0,i*h],[k*w,i*h],X1); }
+    }
+  }
+  // medidas dos lados
+  txt(X0+w/2,BASE+0.75,num(w)+" cm",AZUL);
+  txt(X0-0.25,BASE-h/2,num(h)+" cm",AZUL,true);
+  txt(X1+k*w/2,BASE+0.75,num(k*w)+" cm",LAR);
+  txt(X1-0.25,BASE-k*h/2,num(k*h)+" cm",LAR,true);
+}
+function atualizar(){
+  const F=FORMAS[forma];
+  document.getElementById("kVal").textContent="k = "+num(k);
+  document.getElementById("pO").textContent=num(F.P)+" cm";
+  document.getElementById("aO").textContent=num(F.A)+" cm²";
+  document.getElementById("pI").textContent=num(F.P*k)+" cm";
+  document.getElementById("aI").textContent=num(F.A*k*k)+" cm²";
+  const cop=document.getElementById("cCop").checked, c=document.getElementById("copias");
+  if(!cop) c.textContent="";
+  else if(!Number.isInteger(k)) c.innerHTML="<span class='dica'>A divisão em cópias só aparece quando k é um número inteiro.</span>";
+  else c.innerHTML=`Cabem <b>${k*k}</b> cópias da figura original na imagem.`;
+  const r=document.getElementById("razoes");
+  if(document.getElementById("cRaz").checked){
+    r.classList.add("on");
+    r.innerHTML=`Razão dos perímetros: ${num(F.P*k)} : ${num(F.P)} = <b>${num(k)}</b><br>Razão das áreas: ${num(F.A*k*k)} : ${num(F.A)} = <b>${num(k*k)}</b>`;
+  } else r.classList.remove("on");
+  desenhar();
+}
+document.getElementById("k").addEventListener("input",e=>{k=parseFloat(e.target.value);atualizar();});
+document.querySelectorAll("#formas button").forEach(b=>b.addEventListener("click",()=>{
+  forma=b.dataset.f; document.querySelectorAll("#formas button").forEach(x=>x.classList.toggle("on",x===b)); atualizar();
+}));
+document.getElementById("cCop").addEventListener("change",atualizar);
+document.getElementById("cRaz").addEventListener("change",atualizar);
+const tbody=document.querySelector("#tab tbody"); const registos=[];
+function tabela(){
+  if(!registos.length){tbody.innerHTML='<tr><td colspan="4" class="vazia">Ainda não registaste nenhum caso.</td></tr>';return;}
+  tbody.innerHTML=registos.map(r=>`<tr><td>${r.f}</td><td>${num(r.k)}</td><td>${num(r.k)}</td><td>${num(r.k*r.k)}</td></tr>`).join("");
+}
+document.getElementById("bReg").addEventListener("click",()=>{
+  if(registos.some(r=>r.f===FORMAS[forma].nome&&r.k===k))return;
+  registos.push({f:FORMAS[forma].nome,k}); tabela();
+});
+document.getElementById("bLimpa").addEventListener("click",()=>{registos.length=0;tabela();});
+atualizar();
+
+/* separadores */
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));
+  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==b.dataset.tab);
+  window.scrollTo({top:0,behavior:"smooth"});
+}));
+
+/* conjetura */
+const fbC=document.getElementById("fbConj");
+document.querySelectorAll("#opcoes button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#opcoes button").forEach(x=>x.classList.remove("certa","errada"));
+  if(b.dataset.ok==="1"){b.classList.add("certa");fbC.className="fb ok";fbC.textContent="Certo!";document.getElementById("porque").hidden=false;}
+  else{b.classList.add("errada");fbC.className="fb ko";fbC.textContent="Ainda não. Volta à tabela de registos e compara as colunas com k.";}
+}));
+
+/* desafio */
+const dEnun=document.getElementById("dEnun"),dResp=document.getElementById("dResp"),dUn=document.getElementById("dUn"),dFb=document.getElementById("dFb"),dPlacar=document.getElementById("dPlacar");
+const alea=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let d=null,certo=0,total=0,respondido=false;
+function novo(){
+  const tipo=alea(0,4);
+  if(tipo===0){const A=alea(2,15),kk=alea(2,5);d={sol:A*kk*kk,un:"cm²",exp:`A área fica multiplicada por k² = ${kk*kk}: ${A} × ${kk*kk} = ${A*kk*kk} cm².`};
+    dEnun.innerHTML=`Um polígono tem ${A} cm² de área. Fez-se uma ampliação de razão ${kk}. Qual é a área da ampliação?`;}
+  if(tipo===1){const P=alea(5,30),kk=alea(2,6);d={sol:P*kk,un:"cm",exp:`O perímetro fica multiplicado por k: ${P} × ${kk} = ${P*kk} cm.`};
+    dEnun.innerHTML=`Um triângulo tem ${P} cm de perímetro. Fez-se uma ampliação de razão ${kk}. Qual é o perímetro da ampliação?`;}
+  if(tipo===2){const kk=alea(2,6);d={sol:kk,un:"",exp:`Se a área ficou ${kk*kk} vezes maior, então k² = ${kk*kk} e k = ${kk}.`};
+    dEnun.innerHTML=`A área de uma figura ampliada é ${kk*kk} vezes a área da figura original. Qual é a razão de semelhança?`;}
+  if(tipo===3){const A=4*alea(2,12);d={sol:A/4,un:"cm²",exp:`Numa redução de razão 0,5 a área fica multiplicada por 0,5² = 0,25: ${A} × 0,25 = ${num(A/4)} cm².`};
+    dEnun.innerHTML=`Um retângulo tem ${A} cm² de área. Fez-se uma redução de razão 0,5. Qual é a área da redução?`;}
+  if(tipo===4){const l=alea(2,9),kk=alea(2,4);d={sol:kk*kk,un:"vezes",exp:`O lado passa a ${l*kk} cm e a área a ${l*l*kk*kk} cm². ${l*l*kk*kk} : ${l*l} = ${kk*kk}.`};
+    dEnun.innerHTML=`Um quadrado tem ${l} cm de lado. Multiplicou-se o lado por ${kk}. Quantas vezes maior ficou a área?`;}
+  dUn.textContent=d.un; dResp.value=""; dFb.textContent=""; dFb.className="fb"; respondido=false;
+}
+function verificar(){
+  const v=parseFloat(String(dResp.value).replace(",","."));
+  if(isNaN(v)){dFb.className="fb ko";dFb.textContent="Escreve um número.";return;}
+  const ok=Math.abs(v-d.sol)<0.01;
+  if(!respondido){total++;if(ok)certo++;respondido=true;}
+  dFb.className="fb "+(ok?"ok":"ko");
+  dFb.textContent=ok?"Certo! "+d.exp:"Ainda não. "+d.exp;
+  dPlacar.textContent=`Certas: ${certo} de ${total}`;
+}
+document.getElementById("dVer").addEventListener("click",verificar);
+dResp.addEventListener("keydown",e=>{if(e.key==="Enter")verificar();});
+document.getElementById("dNovo").addEventListener("click",novo);
+novo();
+})();
+</script>
+</body>
+</html>
